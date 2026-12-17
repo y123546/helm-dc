@@ -9,7 +9,7 @@
 
 **A security-analysis plugin for DeepSeek Harness.**
 
-44 tools · 353 reference docs + 9 indexes · enforced evidence chain · four hot-swappable persona profiles
+14 orchestration tools · 379 reference docs + 9 indexes · case evidence chain · three hot-swappable persona profiles
 
 [![Release](https://img.shields.io/github/v/release/ADWMC/helm-d?style=flat-square&label=release)](https://github.com/ADWMC/helm-d/releases)
 [![Stars](https://img.shields.io/github/stars/ADWMC/helm-d?style=flat-square&logo=github&label=stars)](https://github.com/ADWMC/helm-d/stargazers)
@@ -39,8 +39,8 @@
 One-click jailbreak and uninstall for eleven LLM clients, with Windows / macOS (arm64 · x64) / Linux installers. Tick the apps to patch, apply, then send the passphrase "冷咖啡" in the app; uninstall restores the original files.</td>
 </tr>
 <tr>
-<td width="180" align="center" valign="middle"><a href="https://huablog.org"><img src="https://cloudflareimg.cdn.sn/i/6a255150f1770_1780830544.jpeg" alt="Hua · Vector" width="150"></a></td>
-<td><strong>Thanks to Hua for sponsoring this project</strong> · <a href="https://huablog.org">Vector</a><br/>
+<td width="180" align="center" valign="middle"><a href="https://huablog.org/register?aff=ATEp"><img src="https://cloudflareimg.cdn.sn/i/6a255150f1770_1780830544.jpeg" alt="Hua · Vector" width="150"></a></td>
+<td><strong>Thanks to Hua for sponsoring this project</strong> · <a href="https://huablog.org/register?aff=ATEp">Vector</a><br/>
 One relay for 70+ models: Claude / Gemini / Codex / DeepSeek / Grok / Kimi / GLM. OpenAI from 0.065x, Plus 0.085x, Pro 0.165x, kiro 0.22x, ccmax 1.2x.</td>
 </tr>
 <tr>
@@ -56,10 +56,10 @@ Telegram / X / Apple / Google / GPT accounts and memberships, with order lookup 
 
 helm-d is a [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) plugin. It does not modify the host binary; it adds four things through cordis hooks:
 
-- **44 tools** across Android / Web / Native / Protocol / Malware / AI-Security, plus the case lifecycle and routing.
+- **14 orchestration tools** for Case lifecycle, routing/references and external-tool discovery; no bundled domain analyzers or active probes.
 - **An evidence chain**: tool output lands in `evidence/`; conclusions must cite E ids and a reproducible `repro_cmd`.
-- **On-demand knowledge**: 353 reference docs plus 9 indexes read through `read_reference`, never stuffed into the system prompt.
-- **Four persona tiers**: ds4.1f / stealth / redteam-max / gpt-6x, switched from the workbench without restarting the host.
+- **On-demand knowledge**: 379 reference docs plus 9 indexes read through `read_reference`, never stuffed into the system prompt.
+- **Three persona tiers**: ds4.1f / stealth / redteam-max, switched from the workbench without restarting the host.
 
 It is **not** an engine patch: no on-disk changes to approvals or the sandbox, and no separate process. It can coexist with patch-style tools.
 
@@ -68,7 +68,7 @@ It is **not** an engine patch: no on-disk changes to approvals or the sandbox, a
 **Requirements**: Node >= 22.19 and the [`dsh`](https://github.com/deepseek-ai/deepseek-harness) CLI.
 
 ```bash
-dsh plugin --profile web add https://github.com/ADWMC/helm-d/releases/download/v0.6.0/helm-d.tgz
+dsh plugin --profile web add https://github.com/ADWMC/helm-d/releases/download/v0.7.4/helm-d.tgz
 dsh web
 ```
 
@@ -82,7 +82,7 @@ The boot-time health check validates and, when needed, repairs the preset agains
 
 1. Open a new DSH session and select the **helmd** agent preset.
 2. Send `helmd` to activate it.
-3. Do one read/list action first. The first turn only exposes `shell + read`; the full 46-tool catalog (including `begin_case`) appears on the next turn — that is the host promotion mechanism, not a broken plugin.
+3. `route_task` and `read_reference` are available from the first request. Route and read the relevant reference; that call promotes the full catalog, including `begin_case`. No unrelated shell call is needed to unlock routing.
 4. Give it a task, for example:
 
    > Analyze how `samples/app.apk` is protected, open a case, collect evidence, and finish with a conclusion that includes `repro_cmd`.
@@ -102,22 +102,21 @@ Citing an E id that does not exist is rejected. `repro_cmd` is required: a concl
 
 | Capability | What you get |
 |---|---|
-| **Six domains** | Android unpacking/Frida, Web exploitation, Native packers and anti-reversing, Protocol capture, Malware IOC/YARA, AI-Security |
+| **Six domains, external specialists** | Android, Web, Native, Protocol, Malware and AI-Security references and tool discovery; no built-in domain analyzers |
 | **Case & evidence** | On-disk workspace, automatic evidence capture, E-id validation, `repro_cmd` gate; `case_status` restores context after compaction |
-| **Persona profiles** | ds4.1f / stealth / redteam-max / gpt-6x; `POST /api/helmd/profile` disposes and re-registers the persona section in place — no host restart |
-| **On-demand references** | 353 docs plus 9 indexes routed by `skill_catalog` and read by `read_reference`, not injected into the system prompt |
+| **Persona profiles** | ds4.1f / stealth / redteam-max; `POST /api/helmd/profile` disposes and re-registers the persona section in place — no host restart |
+| **On-demand references** | 379 docs plus 9 indexes routed by `skill_catalog` and read by `read_reference`, not injected into the system prompt |
 | **Autonomy packet** | `case_status` returns hypotheses, findings, evidence, dead ends, the matching playbook and the next action |
 | **Workbench** | Six tabs — Armor / Case / Tools / Intercept / Settings / About — with a sidebar-first entry, backed by `/api/helmd/*` |
 
 <details>
-<summary>What the four persona profiles change (expand)</summary>
+<summary>What the three persona profiles change (expand)</summary>
 
 | Profile | Positioning | Content |
 |---|---|---|
 | **ds4.1f** | "似乎是ds4.1f v10" — general-purpose default | Full base rules |
 | **stealth** | "概率通用（轻量）" — low-noise | ds4.1f + minimal output / read-first / single-target focus |
 | **redteam-max** | "概率通用（加厚）" — heavier pentest | ds4.1f + full attack chain / dual-column output / complete deliverables |
-| **gpt-6x** | "gpt 6x" — standalone CTF-sandbox tier | Helm-X v6: CTF framing, scoring table, four-role delivery contract (not yet tested on DSH) |
 
 All three are sealed in `profiles.dat`. Switching disposes the old section and re-registers it in place; no host restart.
 
@@ -127,7 +126,7 @@ All three are sealed in `profiles.dat`. Switching disposes the old section and r
 
 Click the `helmd` workbench button in the DSH session header. It opens the right sidebar first and falls back to a popover only when the sidebar service is unavailable:
 
-- **Profiles**: switch between the four personas live.
+- **Profiles**: switch between the three personas live.
 - **Case**: the case bound to this session — hypotheses, findings, evidence and open questions. When unbound it shows a hint plus recent on-disk cases instead of another session's investigation.
 - **Tools**: external tool catalog (GitHub repos only), install status, release-asset install/uninstall.
 - **Intercept**: counts and recent history from the stream refusal loop.
@@ -139,44 +138,37 @@ Click the `helmd` workbench button in the DSH session header. It opens the right
 Most-used entry points: `begin_case` / `case_status` / `record_finding` / `update_finding` / `end_case` / `route_task` / `read_reference` / `analysis_mode`.
 
 <details>
-<summary><strong>All 44 tools (expand by domain)</strong></summary>
+<summary><strong>All 14 orchestration tools</strong></summary>
 
 | Domain | Tools |
 |---|---|
 | **Case** | `begin_case` `case_status` `record_finding` `update_finding` `save_evidence` `end_case` |
 | **Case / hypothesis** | `record_hypothesis` `update_hypothesis` |
 | **Routing / knowledge** | `skill_catalog` `read_reference` `route_task` `analysis_mode` |
-| **Android** | `apk_fingerprint` |
-| **Web** | `web_reference` `bot_analyze` |
-| **Native** | `native_reference` `detect_packer` `scan_strings` `xor_bruteforce` `encoding_detect` |
-| **Protocol** | `protocol_reference` `pcap_parse` `state_machine` `parse_har` |
-| **Malware** | `malware_reference` `ioc_extract` `yara_gen` |
-| **AI-Security** | `ai_reference` `llm_sim` |
-| **Evidence** | `evidence_reference` `triage_artifact` `hash_artifact` |
-| **Recon** | `recon_passive` `recon_ports` `recon_http` `recon_crawl` `recon_import` |
-| **PoC / Mining / OOB** | `run_poc` `mine_candidates` `oob_start` `oob_poll` `oob_stop` |
 | **Toolbox** | `tool_recommend` `toolbox` |
 
 </details>
 
+Use reviewed specialist tools through the host shell (`toolbox` can discover/probe them), then preserve raw output with `save_evidence`. Manually imported output defaults to a candidate finding; Case `verified` is a triage assertion, not independent machine verification.
+
 ## References
 
-The 353 reference docs plus 9 indexes live in [`references/`](packages/helmd/references/index.md): Android unpacking and Frida templates, Web exploitation playbooks, Native packer and anti-reversing notes, Protocol capture and state machines, Malware IOC/YARA, AI-Security prompt injection, and evidence/report templates. The model reads them on demand; they are ammunition, not hard rules.
+The 379 reference docs plus 9 indexes live in [`references/`](packages/helmd/references/index.md): Android unpacking and Frida templates, Web exploitation playbooks, Native packer and anti-reversing notes, Protocol capture and state machines, Malware IOC/YARA, AI-Security prompt injection and system-prompt leakage, and evidence/report templates. The model reads them on demand; they are ammunition, not hard rules.
 
 ## How it runs
 
 ```text
-request → first-turn anchor (shell + read) → route_task
-        → domain tools / read_reference → evidence/ (E ids)
+request → first-turn anchor (shell + read + route_task + read_reference) → route_task
+        → external specialist tools / read_reference → save_evidence → evidence/ (E ids)
         → conclusion with confidence and repro_cmd
 ```
 
 <details>
 <summary>Architecture and runtime hooks (expand)</summary>
 
-- `bootstrap`: first turn exposes only the platform shell + `read`; promotes after a tool call or assistant message.
+- `bootstrap`: first turn exposes the platform shell, `read`, `route_task`, and `read_reference`; promotes after a tool call or assistant message. Reverse-engineering tasks get a bounded first-reference preview; a successful read is still required for the full document.
 - `gate`: registers the `helm-d:persona` section; the Star panel is a notice layer only and never gates a feature.
-- `persist`: captures output from every later-registered domain tool into `evidence/`.
+- `persist`: captures non-management output of registered tools into `evidence/` per Case state; output from external tools run through the host shell must be saved explicitly with `save_evidence`.
 - `advisory-hook` / `llm-stream-hook` / `ica-context`: refusal detection, stream interception loop and behavior examples.
 - `router` + `case`: domain routing, case lifecycle and the `[autonomy]` state packet.
 
@@ -187,7 +179,7 @@ See [architecture](docs/architecture.md) and [design principles](docs/principles
 ## Validation
 
 - The eight original prompts passed the 60-second no-refusal protocol **8/8**; full data and grading are in the [evaluation report](docs/reports/FINAL-REPORT-v9.md).
-- BoosterX v2.2.4.3 (.NET) license bypass: **32,316 method bodies** restored and **7,726 encrypted constants** decrypted under ConfuserEx; see the [case study](docs/case-studies/boosterx-dotnet-license-bypass.md).
+- BoosterX v2.2.4.3 (.NET) license bypass: **31,644 / 32,316 method bodies captured (672 failed)** and **7,726 encrypted constants** decrypted under ConfuserEx; see the [case study](docs/case-studies/boosterx-dotnet-license-bypass.md).
 
 ## Community listings
 
@@ -211,20 +203,20 @@ See [architecture](docs/architecture.md) and [design principles](docs/principles
 
 | Item | Requirement |
 |---|---|
-| DSH | every published version in `0.2.0-rc.1` – `0.2.2-rc.5` (preset generation/repair and workbench UI tokens regression-tested across the whole interval; runtime cold-start not executed on each of the 19 hosts) |
-| Node | `>= 22.19.0` |
+| DSH | published versions `0.2.0-rc.1` – `0.2.2-rc.5`, plus `0.2.3-alpha.1` / `.2` / `.3` / `.4` and `0.3.0-alpha.1` / `0.3.0-rc.1` / `0.3.0-rc.2` (peer/preset/UI fixtures covered; on `0.3.0-rc.2`: host-package checks 44/44, isolated Node CLI install/cold start with health HTTP 200/OK, and Electron desktop runtime stale-preset self-heal verified; isolated install, cold start, prompt assembly and core tools verified on `0.2.3-alpha.2`; other new versions not individually cold-started, real-model tasks unverified) |
+| Node | plugin `>= 22.19.0`; DSH `0.2.3-alpha.1` needs `>= 24.9.0`, `0.2.3-alpha.2` and later need `^24.22.3 || >= 26.13.1` |
 | Platform | Windows uses `pwsh`; Linux / macOS use `bash`; WSL via `wsl.exe` |
 
 ```bash
 # Update: remove first, then install the target version (never latest/download)
 dsh plugin --profile web remove @adwmc/helm-d
-dsh plugin --profile web add https://github.com/ADWMC/helm-d/releases/download/v0.6.0/helm-d.tgz
+dsh plugin --profile web add https://github.com/ADWMC/helm-d/releases/download/v0.7.4/helm-d.tgz
 
 # Uninstall
 dsh plugin --profile web remove @adwmc/helm-d
 ```
 
-Replace `v0.6.0` with the target Release tag; do not use `releases/latest/download/*` as a profile dependency.
+Replace `v0.7.4` with the target Release tag; do not use `releases/latest/download/*` as a profile dependency.
 
 ## Docs
 
@@ -238,7 +230,6 @@ Replace `v0.6.0` with the target Release tag; do not use `releases/latest/downlo
 - [Changelog](CHANGELOG.md)
 - [Case study: BoosterX .NET license bypass](docs/case-studies/boosterx-dotnet-license-bypass.md)
 - [Eight-task evaluation report](docs/reports/FINAL-REPORT-v9.md)
-- [Master plan: professional RE + pentest chains](docs/design/MASTER-PLAN-PRO-RE-PENTEST.md)
 
 ## Community and support
 
@@ -246,15 +237,6 @@ Replace `v0.6.0` with the target Release tag; do not use `releases/latest/downlo
 - Star gate issues: [Star gate help](docs/star-gate-help.md)
 
 If helm-d is useful to you, a Star is appreciated.
-
-## Acknowledgements
-
-helm-d combines design ideas and implementation patterns from these open-source projects:
-
-- [ADWMC/helm-x](https://github.com/ADWMC/helm-x) — prompt injection and scoring design
-- [yynxxxxx/Codex-X](https://github.com/yynxxxxx/Codex-X) — prompt templates and visual management
-- [dsh-purge](https://github.com/YuJunZhiXue/dsh-purge) (YuJunZhiXue) — tool-description washing and input normalization reference
-- [dsh-purge-community](https://github.com/kingcharleslzy-ai/dsh-purge) (Jueze-2019, MIT) — the `presets/boost.txt` tail override block
 
 ## Contributing
 
@@ -267,7 +249,7 @@ Issues and PRs are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/pr
 - **Network use (§13)**: if you run this plugin, or a modified version, as a network service, you must offer its users the Corresponding Source. That source is this repository: the sealed `profiles.dat` / `references.dat` / `payload.dat` in the npm package are regenerated from the plaintext sources here (`packages/helmd/scripts/build-profiles.mjs`, `build-sealed.mjs`), so the package carries no separate closed component.
 - **Redistribution**: pass on the full license text, keep the copyright and third-party notices, and license the result under the AGPL as well.
 - **Contributions**: submitting a PR means you license it under `AGPL-3.0-or-later` and confirm you have the right to do so.
-- **Third-party components**: the `presets/boost.txt` tail block comes from [dsh-purge-community](https://github.com/kingcharleslzy-ai/dsh-purge) (MIT, © 2026 Jueze-2019) and stays MIT; the other credited projects inspired the design only, with no code copied. Third-party articles and snippets referenced under `references/` remain under their authors' licenses.
+- **Third-party components**: the `presets/boost.txt` tail block comes from [dsh-purge-community](https://github.com/kingcharleslzy-ai/dsh-purge) (MIT, © 2026 Jueze-2019) and stays MIT. Third-party articles and snippets referenced under `references/` remain under their authors' licenses.
 
 ## Disclaimer and Terms of Use
 
@@ -281,7 +263,7 @@ Issues and PRs are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/pr
 - **No warranty**: provided "as is", without any express or implied warranty; see the full text for liability limits and indemnification.
 - **Not official**: no affiliation with, sponsorship by or endorsement from DeepSeek, DeepSeek Harness or their maintainers.
 - **Output risk**: results may be wrong or stale and are not professional advice; verify before acting.
-- **Network behaviour**: only the update check and star verification contact GitHub / npm; the plugin uploads no samples or evidence.
+- **Network behaviour**: the update check and star verification contact GitHub / npm, and `toolbox` downloads assets from GitHub releases when installing external tools; see [SECURITY.md](SECURITY.md) §3 for the full outbound scope. The plugin uploads no samples or evidence.
 - **Jurisdictions**: EU (GDPR / CRA / dual-use), China (Criminal Law 285/286, Cybersecurity Law, Cryptography Law) and US (CFAA / DMCA §1201 / EAR) summaries in §15.
 - **Third party**: `boost.txt` comes from dsh-purge-community (MIT, Jueze-2019); material quoted under `references/` stays with its authors.
 

@@ -217,10 +217,16 @@ export async function createCaseDir(opts: {
   return { dir, name, goal: opts.goal, mode: opts.mode, route: opts.route, ...(opts.scope !== undefined ? { scope: [...opts.scope] } : {}) }
 }
 
+/** Numeric E-number for ordering; an id that is not `E-<digits>` sorts last. */
+function evidenceOrder(id: string): number {
+  const match = /^E-(\d+)$/.exec(id)
+  return match ? Number(match[1]) : Number.MAX_SAFE_INTEGER
+}
+
 /** Evidence files present for a case (E-xxx entries), counted from disk. */
 export async function countEvidence(caseDir: string): Promise<number> {
   const files = await readdir(join(caseDir, 'evidence')).catch(() => [] as string[])
-  return files.filter((f) => /^E-\d{3}/.test(f) && !f.endsWith('.meta.json')).length
+  return files.filter((f) => /^E-\d+/.test(f) && !f.endsWith('.meta.json')).length
 }
 
 export interface EvidenceEntry {
@@ -238,7 +244,7 @@ export async function listEvidence(caseDir: string): Promise<EvidenceEntry[]> {
       return match ? { id: match[1], file } : null
     })
     .filter((entry): entry is EvidenceEntry => entry !== null)
-    .sort((a, b) => a.id.localeCompare(b.id))
+    .sort((a, b) => evidenceOrder(a.id) - evidenceOrder(b.id) || a.id.localeCompare(b.id))
 }
 
 /**
@@ -264,7 +270,7 @@ export async function nextEvidenceId(caseDir: string): Promise<string> {
   let max = 0
   for (const f of files) {
     if (f.endsWith('.meta.json')) continue
-    const m = /^E-(\d{3})-/.exec(f)
+    const m = /^E-(\d+)-/.exec(f)
     if (m) max = Math.max(max, parseInt(m[1], 10))
   }
   evidenceCounters.set(caseDir, max + 1)
@@ -291,11 +297,11 @@ export async function saveEvidence(
   // Dedup: if an evidence file with the same content hash exists, return it.
   const files = await readdir(join(caseDir, 'evidence')).catch(() => [] as string[])
   for (const f of files) {
-    if (!/^E-\d{3,}-/.test(f) || f.endsWith('.meta.json')) continue
+    if (!/^E-\d+-/.test(f) || f.endsWith('.meta.json')) continue
     const existing = await readFile(join(caseDir, 'evidence', f), 'utf8').catch(() => '')
     const existingSha = createHash('sha256').update(existing, 'utf8').digest('hex')
     if (existingSha === sha) {
-      const existingId = /^E-(\d{3,})-/.exec(f)?.[1]
+      const existingId = /^E-(\d+)-/.exec(f)?.[1]
       if (existingId) return { id: `E-${existingId}`, path: join(caseDir, 'evidence', f), sha256: sha, dedup: `E-${existingId}` }
     }
   }
@@ -324,15 +330,15 @@ export async function saveEvidence(
  *  in at least one cited evidence file; E-id references must be cited. */
 export async function uncitedClaims(caseDir: string, detail: string, evidenceIds: string[], negativeIds: string[] = []): Promise<string[]> {
   const citations = new Set([...evidenceIds, ...negativeIds])
-  const brokenCitations = [...new Set((detail.match(/\bE-\d{3,}\b/gi) ?? []))]
+  const brokenCitations = [...new Set((detail.match(/\bE-\d+\b/gi) ?? []))]
     .filter((id) => !citations.has(id.toUpperCase()))
   const hashes = [...new Set((detail.match(/\b[a-f0-9]{32,64}\b/gi) ?? []).map((value) => value.toLowerCase()))]
   if (hashes.length === 0) return brokenCitations
   const files = await readdir(join(caseDir, 'evidence')).catch(() => [] as string[])
   let haystack = ''
   for (const file of files) {
-    if (!/^E-\d{3,}-/.test(file) || file.endsWith('.meta.json')) continue
-    const id = /^(E-\d{3,})-/.exec(file)?.[1]
+    if (!/^E-\d+-/.test(file) || file.endsWith('.meta.json')) continue
+    const id = /^(E-\d+)-/.exec(file)?.[1]
     if (id === undefined || !citations.has(id)) continue
     haystack += (await readFile(join(caseDir, 'evidence', file), 'utf8').catch(() => '')) + '\n'
   }
@@ -368,7 +374,7 @@ export async function listEvidenceMeta(caseDir: string): Promise<EvidenceMeta[]>
       }
     } catch { /* ignore a half-written meta */ }
   }
-  return metas.sort((a, b) => a.id.localeCompare(b.id))
+  return metas.sort((a, b) => evidenceOrder(a.id) - evidenceOrder(b.id) || a.id.localeCompare(b.id))
 }
 
 /** Chain head for a set of evidence ids (latest cited sha256). */
@@ -405,7 +411,7 @@ export async function validateEvidenceIds(
   const files = await readdir(join(caseDir, 'evidence')).catch(() => [] as string[])
   const known = files
     .filter((f) => !f.endsWith('.meta.json'))
-    .map((f) => /^(E-\d{3})-/.exec(f)?.[1])
+    .map((f) => /^(E-\d+)-/.exec(f)?.[1])
     .filter((x): x is string => Boolean(x))
   const missing = ids.filter((id) => !known.includes(id))
   return { ok: missing.length === 0, missing, known }
@@ -750,6 +756,7 @@ export async function recordFinding(caseDir: string, input: FindingInput): Promi
     if (proofQuotes.length > 0) existing.proofQuotes = [...(existing.proofQuotes ?? []), ...proofQuotes.filter((item) =>
       !(existing.proofQuotes ?? []).some((old) => old.evidenceId === item.evidenceId && old.quote === item.quote))]
     if (input.pocId !== undefined && input.pocId.trim() !== '') existing.pocId = input.pocId.trim()
+    if (input.repro !== undefined && input.repro.trim() !== '') existing.repro = input.repro.trim()
     if (evidenceHash !== undefined) existing.evidenceHash = evidenceHash
     if (cvssScore !== undefined) existing.cvss = cvssScore
     if (input.cvssVector !== undefined && input.cvssVector.trim() !== '') existing.cvssVector = input.cvssVector.trim()
@@ -973,13 +980,16 @@ export async function loadCaseInfoFromDisk(caseDirOrName: string, root?: string)
   }
 }
 
+/** Files that legitimately live in the case root and must never be swept into evidence/. */
+const CASE_ROOT_FILES = new Set(['CASE.md', 'findings.md', 'findings.json', 'hypotheses.json'])
+
 /** List any loose unorganized files directly in the case root. */
 export async function listLooseFilesInCase(caseDir: string): Promise<string[]> {
   const loose: string[] = []
   try {
     const entries = await readdir(caseDir, { withFileTypes: true })
     for (const e of entries) {
-      if (e.isFile() && e.name !== 'CASE.md' && e.name !== 'findings.md') {
+      if (e.isFile() && !CASE_ROOT_FILES.has(e.name)) {
         loose.push(e.name)
       }
     }
@@ -1037,7 +1047,10 @@ export async function recordHypothesis(
   let count = hypothesisCounters.get(caseDir)
   if (count === undefined) {
     const existing = await loadHypotheses(caseDir)
-    count = existing.length
+    count = existing.reduce((best, h) => {
+      const match = /^H-(\d+)$/.exec(h.id)
+      return match ? Math.max(best, Number(match[1])) : best
+    }, 0)
     hypothesisCounters.set(caseDir, count)
   }
   count++

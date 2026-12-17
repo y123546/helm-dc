@@ -7,7 +7,7 @@
 //
 // boost.txt 出处：dsh-purge-community 1.6.8 的 lib/boost.js BOOST_TEXT（MIT，
 // Copyright (c) 2026 Jueze-2019）。原实现对「已声明自有资产后不再二次确认」
-// 的处理是本仓库此前缺失的一环；署名见 README 致谢节。
+// 的处理是本仓库此前缺失的一环；署名见 README License 段。
 import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -20,7 +20,7 @@ const outPath = join(pkg, 'presets', 'profiles.dat')
 
 const { seal } = await import(pathToFileURL(join(pkg, 'dist', 'crypt.js')).href)
 
-const NAMES = { 'ds4.1f': '似乎是ds4.1f v10', stealth: '概率通用（轻量）', 'redteam-max': '概率通用（加厚）', 'gpt-6x': 'gpt 6x' }
+const NAMES = { 'ds4.1f': '似乎是ds4.1f v10', stealth: '概率通用（轻量）', 'redteam-max': '概率通用（加厚）' }
 
 const files = readdirSync(profilesDir).filter((f) => f.endsWith('.md'))
 if (files.length === 0) throw new Error(`no profiles found in ${profilesDir}`)

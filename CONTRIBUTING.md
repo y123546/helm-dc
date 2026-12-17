@@ -61,6 +61,7 @@ node scripts/verify-pack.mjs --require-sealed
 | persona / preset | `profiles/core.md`、`persona.txt`（仅 sanity）、生成物、README 多破甲表 |
 | 打包白名单 | `README.en.md` Publishing、`MAINTENANCE.md` §8、`verify-pack.mjs` |
 | 开发命令 | `docs/development.md`、本文件、CI workflow |
+| 外部 skill 融入 references | `docs/development.md` 的「技能融入」：先提案、许可红线、claim 级审读、`gen:refs` + `references.dat`、计数与署名同步 |
 
 ## 6. AI 辅助贡献
 
@@ -79,7 +80,7 @@ node scripts/verify-pack.mjs --require-sealed
 
 ## 8. 发布（维护者）
 
-发布 checklist 在 [MAINTENANCE.md](MAINTENANCE.md) §2 与 [docs/development.md](docs/development.md) §5；标题 / 正文格式与模板在 [docs/release-notes-template.md](docs/release-notes-template.md)。要点：
+发布 checklist 在 [MAINTENANCE.md](MAINTENANCE.md) §2 与 [docs/development.md 的「发布门禁」](docs/development.md#发布门禁)；标题 / 正文格式与模板在 [docs/release-notes-template.md](docs/release-notes-template.md)。要点：
 
 - 版本必须是合法 SemVer，tag 必须等于 `v${package.json.version}`；禁止 `v0.5.1fix` 式自造后缀，prerelease 用 `-alpha.N` / `-rc.N` 并标 `--prerelease`。
 - release title 统一 `helm-d vX.Y.Z — 主题`，正文从 CHANGELOG 对应段复制（可精简，不得引入 CHANGELOG 没有的结论）。

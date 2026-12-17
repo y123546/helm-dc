@@ -339,7 +339,6 @@ exports.apply = function apply(ctx) {
 		"ds4.1f": { tag: "全量主档", desc: "全部域规则 · 完整破甲 · 默认档" },
 		stealth: { tag: "轻量隐匿", desc: "最小输出 · 只读优先 · 单目标收敛" },
 		"redteam-max": { tag: "渗透加厚", desc: "全链路攻击 · 攻防双栏 · 产物成套" },
-		"gpt-6x": { tag: "CTF 沙箱", desc: "Helm-X v6 独立主档 · 计分 / 四角色交付 · DSH 未实测" },
 	};
 
 	const WORKBENCH_CSS = [
@@ -1206,12 +1205,12 @@ exports.apply = function apply(ctx) {
 		// showing a stale summary.
 		var fallbackChanges = [
 			"拉取 GitHub 更新日志失败（网络或代理问题）；以上为占位说明，不代表当前版本特性。",
-			"当前能力概览：49 个工具、四档破甲热切换、Case 证据链、按需参考知识库。",
+			"当前能力概览：14 个编排工具、三档破甲热切换、Case 证据链、按需参考知识库。",
 		];
 		var changes = result && Array.isArray(result.releaseNotes) && result.releaseNotes.length > 0
 			? result.releaseNotes
 			: fallbackChanges;
-		var disclaimer = "仅供学习交流与授权安全评估。使用者须自行确保所有操作均在本人拥有的资产或已获得书面授权的范围内进行。未经授权对他人系统进行扫描、探测或入侵属于违法行为。本项目按 MIT “原样”提供，不附带任何担保。部分代码由 AI 辅助生成，使用前请自行审查。";
+		var disclaimer = "仅供学习交流与授权安全评估。使用者须自行确保所有操作均在本人拥有的资产或已获得书面授权的范围内进行。未经授权对他人系统进行扫描、探测或入侵属于违法行为。本项目按 AGPL-3.0-or-later “原样”提供，不附带任何担保。部分代码由 AI 辅助生成，使用前请自行审查。";
 
 		return h("div", { style: { display: "flex", flexDirection: "column", gap: 10 } },
 			h("div", { style: S.card },
@@ -1309,9 +1308,9 @@ exports.apply = function apply(ctx) {
 					}
 				} catch (err) {}
 				var caseQuery = sid ? "?sessionId=" + encodeURIComponent(String(sid)) : "";
-				var jsonOr = function (r) { return r.json(); };
+				var jsonOr = function (r) { return r.ok ? r.json() : null; };
 				Promise.all([
-					fetch('/api/helmd/tools').then(jsonOr),
+					fetch('/api/helmd/tools' + caseQuery).then(jsonOr),
 					fetch('/api/helmd/intercept').then(jsonOr),
 					fetch('/api/helmd/health').then(jsonOr),
 					fetch('/api/helmd/case' + caseQuery).then(jsonOr),
