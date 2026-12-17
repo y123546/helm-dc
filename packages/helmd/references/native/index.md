@@ -4,7 +4,7 @@
 
 **职责边界**：PE/ELF/Mach-O、壳与反调试、ARM64、密码与 JVM 常量、PWN/利用、驱动、Windows/AD/内网、Linux/macOS/容器。
 
-**先读**：[样本接管流程（Intake Playbook）](./sample-intake-playbook.md) · [Native / 二进制逆向核心原则](./native-principles.md) · [PE/ELF 保护检测方法论](./protection-detection-methodology.md) · [加壳/混淆二进制处理策略](./packer-handling.md) · [反调试绕过方法论](./anti-debug-methodology.md)
+**先读**：[样本接管流程（Intake Playbook）](./sample-intake-playbook.md) · [Native / 二进制逆向核心原则](./native-principles.md) · [PE/ELF 保护迹象：候选识别入口](./protection-detection-methodology.md) · [加壳/混淆二进制处理策略](./packer-handling.md) · [反调试绕过方法论](./anti-debug-methodology.md)
 
 ## 入口与方法论（4）
 
@@ -42,7 +42,7 @@
 | [ELF VMP (Virtual Machine Protection) 架构与实现](./vmp-elf-protection.md) | SHVMP 项目实战经验。项目地址: https://github.com/ADWMC/shvmp | 参考 |
 | [ELVMP 分析工作流](./elvmp-analysis-workflow.md) | SHVMP v3.0 保护的 .elvmp 文件分析方法论。基于 ADLI.full.noad.elvmp 实战（2026-07）。 | 方法论 |
 | [Memory.patchCode Bypass — When API Hooks Fail](./memory-patchcode-bypass.md) | API Hook 失效时的 Memory.patchCode 绕过与验证。 | 手册 |
-| [PE/ELF 保护检测方法论](./protection-detection-methodology.md) | 检测和分析常见二进制保护器：UPX, VMProtect, Themida, OLLVM, TUSI | 方法论 |
+| [PE/ELF 保护迹象：候选识别入口](./protection-detection-methodology.md) | 本页是分诊入口，不是按产品名自动选工具的指令。先保存样本哈希、格式/架构、入口映射及目标问题；需要恢复代码时再读 packer-handling.md。不运行未经隔离的未知程序。 | 方法论 |
 | [processpatch.py 完整参数参考](./process-patch-reference.md) | 通用进程 Patch + 值捕获工具。替代手写 ctypes 脚本（OpenProcess/VirtualProtectEx/WriteProcessMemory 等样板代码）。 | 参考 |
 | [VMProtect PE + Frida 动态分析（Windows 桌面）](./vmp-pe-frida-windows.md) | 适用场景：VMP 加壳的 Windows PE 程序（.winlice + .boot 节），需要在 Windows 桌面机上动态分析。 | 参考 |
 | [VMProtect PE 快速识别与决策](./vmp-pe-fast-triage.md) | VMProtect PE 快速识别：先处理 Defender，再按 URL/域名/strings 信号决定是否继续静态分析。 | 参考 |

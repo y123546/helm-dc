@@ -34,7 +34,7 @@
 | iOS 测试 | [iOS 渗透测试](android/ios-pentesting-tricks.md) · [iOS 逆向工具安装与 CLI 参考](android/ios-tools.md) | runtime/keychain/URL scheme |
 | APK 隐藏代码 / 恶意 APK | [Android APK 恶意代码检测方法论](android/android-apk-malware-detection.md) · [Android APK 恶意代码分析](android/android-apk-malware-analysis.md) | 源码对比与权限/DEX 审计 |
 | 云控 ELF / 卡密 | [Android 云端下发 Native 二进制（Cloud-Native Binary）模式](android/android-cloud-native-binary.md) · [Android 云端下发 ELF 卡密绕过 — 通用方法论](android/frida-license-bypass-android.md) | 运行时下发与校验绕过 |
-| PE/ELF 初判 | [Native / 二进制逆向核心原则](native/native-principles.md) · [PE/ELF 保护检测方法论](native/protection-detection-methodology.md) | 先判保护与风险面 |
+| PE/ELF 初判 | [Native / 二进制逆向核心原则](native/native-principles.md) · [PE/ELF 保护迹象：候选识别入口](native/protection-detection-methodology.md) | 先判保护与风险面 |
 | 壳 / VMP / 脱壳 | [加壳/混淆二进制处理策略](native/packer-handling.md) · [VMProtect PE 快速识别与决策](native/vmp-pe-fast-triage.md) · [ELF VMP (Virtual Machine Protection) 架构与实现](native/vmp-elf-protection.md) | 先验证保护类型再选策略 |
 | 反调试 / anti-Frida | [反调试绕过方法论](native/anti-debug-methodology.md) · [Anti-Frida DLL 绕过的替代方案](native/anti-frida-workarounds.md) | 检测点枚举后再绕过 |
 | OLLVM / 代码混淆 | [代码混淆与反混淆](native/code-obfuscation-deobfuscation.md) | 控制流/字符串/常量分层处理 |
@@ -197,7 +197,7 @@
 - [ELF VMP (Virtual Machine Protection) 架构与实现](native/vmp-elf-protection.md) — SHVMP 项目实战经验。项目地址: https://github.com/ADWMC/shvmp *(参考)*
 - [ELVMP 分析工作流](native/elvmp-analysis-workflow.md) — SHVMP v3.0 保护的 .elvmp 文件分析方法论。基于 ADLI.full.noad.elvmp 实战（2026-07）。 *(方法论)*
 - [Memory.patchCode Bypass — When API Hooks Fail](native/memory-patchcode-bypass.md) — API Hook 失效时的 Memory.patchCode 绕过与验证。 *(手册)*
-- [PE/ELF 保护检测方法论](native/protection-detection-methodology.md) — 检测和分析常见二进制保护器：UPX, VMProtect, Themida, OLLVM, TUSI *(方法论)*
+- [PE/ELF 保护迹象：候选识别入口](native/protection-detection-methodology.md) — 本页是分诊入口，不是按产品名自动选工具的指令。先保存样本哈希、格式/架构、入口映射及目标问题；需要恢复代码时再读 packer-handling.md。不运行未经隔离的未知程序。 *(方法论)*
 - [processpatch.py 完整参数参考](native/process-patch-reference.md) — 通用进程 Patch + 值捕获工具。替代手写 ctypes 脚本（OpenProcess/VirtualProtectEx/WriteProcessMemory 等样板代码）。 *(参考)*
 - [VMProtect PE + Frida 动态分析（Windows 桌面）](native/vmp-pe-frida-windows.md) — 适用场景：VMP 加壳的 Windows PE 程序（.winlice + .boot 节），需要在 Windows 桌面机上动态分析。 *(参考)*
 - [VMProtect PE 快速识别与决策](native/vmp-pe-fast-triage.md) — VMProtect PE 快速识别：先处理 Defender，再按 URL/域名/strings 信号决定是否继续静态分析。 *(参考)*

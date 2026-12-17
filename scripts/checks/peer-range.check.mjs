@@ -1,5 +1,5 @@
-// Subject: the plugin's peer ranges must admit every published dsh host in the
-// supported hosts through 0.3.0-rc.2 — under BOTH semver semantics,
+// Subject: the plugin's peer ranges must admit every published dsh host from
+// 0.3.0-rc.1 onward (open-ended floor) — dotted prerelease identifiers — under BOTH semver semantics,
 // because the host's compatibility verdict (dsh-app-boot's
 // evaluatePluginCompatibility) could not be read locally: node-semver's default
 // refuses a prerelease unless a comparator shares its [major,minor,patch]
@@ -25,9 +25,13 @@ const SEMANTICS = [
   ['includePrerelease', true],
 ]
 
-await report.check('every in-interval host version is admitted by the dsh-settings / dsh-tools peers under both semantics', () => {
+const FLOOR = '>=0.3.0-rc.1'
+const supportedHosts = manifest.hosts.filter((host) => semver.satisfies(host.version, FLOOR))
+
+await report.check('every supported host version (>=0.3.0-rc.1) is admitted by the dsh-settings / dsh-tools peers under both semantics', () => {
+  assert.ok(supportedHosts.length >= 2, `expected published hosts at/above the floor, got ${supportedHosts.length}`)
   const problems = []
-  for (const host of manifest.hosts) {
+  for (const host of supportedHosts) {
     for (const name of ['@deepseek-ai/dsh-settings', '@deepseek-ai/dsh-tools']) {
       const range = pkg.peerDependencies[name]
       const version = host.siblings[name]
@@ -58,12 +62,20 @@ await report.check('cordis / schemastery peers admit every version a host tree c
   assert.equal(problems.join('\n'), '', `${problems.length} admission gap(s)`)
 })
 
-await report.check('versions beyond the interval stay excluded under both semantics', () => {
-  const range = pkg.peerDependencies['@deepseek-ai/dsh-settings']
-  for (const version of ['0.2.4-alpha.1', '0.2.4', '0.3.1-alpha.1', '0.3.1', '0.4.0']) {
-    for (const [label, loose] of SEMANTICS) {
-      assert.equal(semver.satisfies(version, range, { includePrerelease: loose }), false,
-        `${version} must not be admitted under ${label}: ${range}`)
+await report.check('hosts below the floor stay excluded; newer hosts are admitted (open-ended floor)', () => {
+  for (const name of ['@deepseek-ai/dsh-settings', '@deepseek-ai/dsh-tools']) {
+    const range = pkg.peerDependencies[name]
+    for (const version of ['0.2.3', '0.2.4-alpha.1', '0.2.4', '0.3.0-alpha.1']) {
+      for (const [label, loose] of SEMANTICS) {
+        assert.equal(semver.satisfies(version, range, { includePrerelease: loose }), false,
+          `${name}: ${version} must stay excluded under ${label}: ${range}`)
+      }
+    }
+    for (const version of ['0.3.0-rc.1', '0.3.0-rc.2', '0.3.0-rc.3', '0.3.0', '0.3.1', '0.4.0']) {
+      for (const [label, loose] of SEMANTICS) {
+        assert.equal(semver.satisfies(version, range, { includePrerelease: loose }), true,
+          `${name}: ${version} must be admitted under ${label}: ${range}`)
+      }
     }
   }
 })
