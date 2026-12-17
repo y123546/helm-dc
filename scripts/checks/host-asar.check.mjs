@@ -186,6 +186,14 @@ try {
     process.env.DSH_HOST_STANDARD_YML = ''
     process.env.HELMD_AUTO_HEAL = '0'
     process.env.HELMD_PRESET_PATCH = presetProbe
+    // Isolate from a desktop install that may exist on this machine:
+    // locateHostStandard() probes the per-OS default roots (LOCALAPPDATA,
+    // PROGRAMFILES, HOME) before falling back to argv[1]. An isolated CLI
+    // layout must resolve its own sibling standard even when the developer
+    // machine also has the packaged desktop app installed.
+    const isoKeys = ['LOCALAPPDATA', 'PROGRAMFILES', 'PROGRAMFILES(X86)', 'HOME']
+    const priorIso = {}
+    for (const k of isoKeys) { priorIso[k] = process.env[k]; process.env[k] = '' }
     try {
       const flatRoot = join(home, 'flat')
       const flatDsh = join(flatRoot, 'node_modules', '@deepseek-ai', 'dsh')
@@ -218,6 +226,10 @@ try {
       assert.equal(pnpm.status, 'OK', `pnpm layout host must match the shipped artifact, got ${pnpm.status}`)
     } finally {
       process.argv[1] = priorArgv
+      for (const k of isoKeys) {
+        if (priorIso[k] === undefined) delete process.env[k]
+        else process.env[k] = priorIso[k]
+      }
     }
   })
 } finally {
