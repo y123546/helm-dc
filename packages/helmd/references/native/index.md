@@ -4,7 +4,7 @@
 
 **职责边界**：PE/ELF/Mach-O、壳与反调试、ARM64、密码与 JVM 常量、PWN/利用、驱动、Windows/AD/内网、Linux/macOS/容器。
 
-**先读**：[样本接管流程（Intake Playbook）](./sample-intake-playbook.md) · [Native / 二进制逆向核心原则](./native-principles.md) · [PE/ELF 保护迹象：候选识别入口](./protection-detection-methodology.md) · [加壳/混淆二进制处理策略](./packer-handling.md) · [反调试绕过方法论](./anti-debug-methodology.md)
+**先读**：[样本接管流程（Intake Playbook）](./sample-intake-playbook.md) · [Native / 二进制逆向核心原则](./native-principles.md) · [PE/ELF 保护迹象：候选识别入口](./protection-detection-methodology.md) · [加壳与运行时变换：任务导向的处理卡](./packer-handling.md) · [反调试绕过方法论](./anti-debug-methodology.md)
 
 ## 入口与方法论（4）
 
@@ -33,7 +33,7 @@
 | [代码混淆与反混淆](./code-obfuscation-deobfuscation.md) | 控制流、字符串、常量与自修改代码的混淆识别和去混淆流程。 | 参考 |
 | [反调试技术](./anti-debugging-techniques.md) | 反调试检测与绕过：ptrace/PEB/时序/异常等检测点及对应绕过。 | 手册 |
 | [反调试绕过方法论](./anti-debug-methodology.md) | 检测与绕过常见反调试技术的系统化流程 | 方法论 |
-| [加壳/混淆二进制处理策略](./packer-handling.md) | 加壳检测后：定位 OEP、dump、修复与静态兜底策略。 | 参考 |
+| [加壳与运行时变换：任务导向的处理卡](./packer-handling.md) | 保护目标代码不可见时：静态/动态切换、变换恢复与分级验收。 | 参考 |
 | [卡密/License 验证绕过工作流](./license-bypass-workflow.md) | 原理：程序读取本地配置文件决定是否跳过验证。 | 方法论 |
 | [模型/数据文件解密密钥运行时捕获](./model-decryption-key-capture.md) | 目标程序包含加密的模型/数据文件（如 .aes、.enc、.bin），静态分析无法提取密钥时加载本文档。 | 参考 |
 | [商业级加固标准 → ELF 保护适配](./commercial-hardening-standards.md) | 关键：不同失败原因 → 相同外部行为。攻击者无法区分"解密失败"和"正常运行"。 | 参考 |
@@ -53,8 +53,8 @@
 
 | 文档 | 讲什么 | 类型 |
 |---|---|---|
-| [动态分析策略 — Frida 模式（后备）](./dynamic-analysis-frida.md) | Frida 动态分析后备流程：IDA 调试失败时的 attach/spawn、Hook 与验证。 | 参考 |
-| [动态分析策略 — IDA 调试器（首选）](./dynamic-analysis.md) | IDA 调试器动态分析首选流程：断点、调用跟踪与内存检查。 | 参考 |
+| [动态分析策略 — Frida 模式](./dynamic-analysis-frida.md) | Frida 进程插桩：按目标与观测条件选择 attach/spawn、Hook 与验证。 | 参考 |
+| [动态分析策略 — IDA 调试器](./dynamic-analysis.md) | IDA 调试器动态分析：可断点目标的调用跟踪与内存检查。 | 参考 |
 | [固件/驱动 EEPROM 数据分析方法论](./firmware-eeprom-analysis.md) | 分析驱动包中的加密 EEPROM 数据、固件 blob、校准文件的通用思路。适用于 WiFi/BT/网卡等外设驱动。 | 参考 |
 | [固件分析方法论](./firmware-analysis-methodology.md) | IoT/嵌入式固件逆向、提取、分析系统化流程 | 方法论 |
 | [APK 签名验证与完整性校验模式](./apk-signature-verification.md) | 典型的游戏 SDK APK 渠道签名验证类，位于 IIPS/Source/app/versionmanager/signature/ChannelInfoUtil.cpp。 | 参考 |
